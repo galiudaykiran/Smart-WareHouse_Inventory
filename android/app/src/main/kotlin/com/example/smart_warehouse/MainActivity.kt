@@ -1,4 +1,4 @@
-package com.example.smart_warehouse
+package com.smart_warehouse
 
 import io.flutter.embedding.android.FlutterActivity
 
