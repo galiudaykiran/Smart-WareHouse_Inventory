@@ -1,170 +1,157 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../category/screens/category_list_screen.dart';
-
+import '../authentication/provider/auth_provider.dart';
 import '../authentication/screens/login_screen.dart';
-import '../../core/storage/shared_pref_service.dart';
+import '../category/screens/category_list_screen.dart';
+import '../product/screens/product_list_screen.dart';
+import '../supplier/screens/supplier_list_screen.dart';
+import '../inventory/screens/inventory_list_screen.dart';
+import '../orders/screens/purchase_order_list_screen.dart';
+import '../orders/screens/sales_order_list_screen.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _screens = const [
+    ProductListScreen(),
+    CategoryListScreen(),
+    SupplierListScreen(),
+    InventoryListScreen(),
+    _OrdersTabScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Smart Warehouse"),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await SharedPrefService.clearSession();
-
-              if (!context.mounted) return;
-
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const LoginScreen(),
-                ),
-                    (route) => false,
-              );
-            },
-          ),
-        ],
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: GridView.count(
-          crossAxisCount: 2,
-          crossAxisSpacing: 15,
-          mainAxisSpacing: 15,
-          children: [
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+          ),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.white,
+          elevation: 0,
+          selectedItemColor: const Color(0xFF2563EB),
+          unselectedItemColor: const Color(0xFF94A3B8),
+          selectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 12,
+          ),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.inventory_2_outlined),
+              activeIcon: Icon(Icons.inventory_2),
+              label: "Products",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.category_outlined),
+              activeIcon: Icon(Icons.category),
+              label: "Categories",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.local_shipping_outlined),
+              activeIcon: Icon(Icons.local_shipping),
+              label: "Suppliers",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.storage_outlined),
+              activeIcon: Icon(Icons.storage),
+              label: "Inventory",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_cart_outlined),
+              activeIcon: Icon(Icons.shopping_cart),
+              label: "Orders",
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
-            dashboardCard(
-              context,
-              Icons.category,
-              "Categories",
-              Colors.blue,
-                  () {
-                Navigator.push(
+class _OrdersTabScreen extends StatelessWidget {
+  const _OrdersTabScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFFF8FAFC),
+          elevation: 0,
+          title: const Text("Order Management"),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              tooltip: "Logout",
+              icon: const Icon(Icons.logout),
+              onPressed: () async {
+                final authProvider = context.read<AuthProvider>();
+                await authProvider.logout();
+
+                if (!context.mounted) return;
+
+                Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const CategoryListScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
                 );
               },
             ),
-
-            dashboardCard(
-              context,
-              Icons.inventory_2,
-              "Products",
-              Colors.green,
-                  () {
-                comingSoon(context);
-              },
-            ),
-
-            dashboardCard(
-              context,
-              Icons.warehouse,
-              "Warehouses",
-              Colors.orange,
-                  () {
-                comingSoon(context);
-              },
-            ),
-
-            dashboardCard(
-              context,
-              Icons.storage,
-              "Inventory",
-              Colors.deepPurple,
-                  () {
-                comingSoon(context);
-              },
-            ),
-
-            dashboardCard(
-              context,
-              Icons.local_shipping,
-              "Suppliers",
-              Colors.teal,
-                  () {
-                comingSoon(context);
-              },
-            ),
-
-            dashboardCard(
-              context,
-              Icons.swap_horiz,
-              "Stock Movement",
-              Colors.red,
-                  () {
-                comingSoon(context);
-              },
-            ),
-
-            dashboardCard(
-              context,
-              Icons.shopping_cart,
-              "Orders",
-              Colors.brown,
-                  () {
-                comingSoon(context);
-              },
-            ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget dashboardCard(
-      BuildContext context,
-      IconData icon,
-      String title,
-      Color color,
-      VoidCallback onTap,
-      ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(15),
-      child: Card(
-        elevation: 5,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-
-            Icon(
-              icon,
-              size: 55,
-              color: color,
-            ),
-
-            const SizedBox(height: 15),
-
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+          bottom: const TabBar(
+            labelColor: Color(0xFF2563EB),
+            unselectedLabelColor: Color(0xFF64748B),
+            indicatorColor: Color(0xFF2563EB),
+            indicatorWeight: 3,
+            labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            tabs: [
+              Tab(
+                icon: Icon(Icons.shopping_bag_outlined),
+                text: "Purchase Orders",
               ),
-            ),
+              Tab(
+                icon: Icon(Icons.point_of_sale_outlined),
+                text: "Sales Orders",
+              ),
+            ],
+          ),
+        ),
+        body: const TabBarView(
+          children: [
+            PurchaseOrderListScreen(isNestedInTab: true),
+            SalesOrderListScreen(isNestedInTab: true),
           ],
         ),
-      ),
-    );
-  }
-
-  void comingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Coming Soon..."),
       ),
     );
   }

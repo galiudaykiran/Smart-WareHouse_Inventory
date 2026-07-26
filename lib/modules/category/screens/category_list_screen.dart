@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../provider/category_provider.dart';
 import 'add_category_screen.dart';
 
+import '../../authentication/provider/auth_provider.dart';
+import '../../authentication/screens/login_screen.dart';
+
 class CategoryListScreen extends StatefulWidget {
   const CategoryListScreen({super.key});
 
@@ -28,9 +31,30 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     final provider = context.watch<CategoryProvider>();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
+        backgroundColor: const Color(0xFFF8FAFC),
+        elevation: 0,
         title: const Text("Categories"),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: "Logout",
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              final authProvider = context.read<AuthProvider>();
+              await authProvider.logout();
+
+              if (!context.mounted) return;
+
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                (route) => false,
+              );
+            },
+          ),
+        ],
       ),
 
       body: provider.isLoading
@@ -160,6 +184,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
       ),
 
       floatingActionButton: FloatingActionButton(
+        heroTag: "fab_category",
         child: const Icon(Icons.add),
         onPressed: () async {
           final result = await Navigator.push(

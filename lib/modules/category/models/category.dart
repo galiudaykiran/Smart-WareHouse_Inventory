@@ -1,3 +1,5 @@
+import '../../../core/utils/type_parser.dart';
+
 class Category {
   final int? id;
   final String categoryName;
@@ -11,15 +13,18 @@ class Category {
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
-      id: json["id"],
-      categoryName: json["categoryName"],
-      description: json["description"] ?? "",
+      id: TypeParser.parseInt(json["id"] ?? json["categoryId"] ?? json["category_id"]),
+      categoryName: TypeParser.parseString(json["categoryName"] ?? json["category_name"] ?? json["name"]) ?? "",
+      description: TypeParser.parseString(json["description"]) ?? "",
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      if (id != null) "id": id,
+      if (id != null) "categoryId": id,
       "categoryName": categoryName,
+      "name": categoryName,
       "description": description,
     };
   }

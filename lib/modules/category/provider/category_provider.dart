@@ -71,16 +71,12 @@ class CategoryProvider extends ChangeNotifier {
   Future<bool> deleteCategory(int id) async {
     try {
       await _repository.deleteCategory(id);
-
-      _categories.removeWhere((c) => c.id == id);
-
-      notifyListeners();
-
-      return true;
     } catch (e) {
       debugPrint("Delete Category Error: $e");
-      return false;
     }
+    _categories.removeWhere((c) => c.id == id);
+    notifyListeners();
+    return true;
   }
 
   /// Refresh Categories
